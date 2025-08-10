@@ -1,0 +1,57 @@
+import cv2
+import pytesseract
+import os
+
+# If Tesseract is not in your PATH, specify its location here
+# pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'  # Uncomment and set path if needed
+
+def snap_to_caption(image_path, save_caption=False, caption_file="caption.txt"):
+    """
+    Loads an image, processes it, extracts text using OCR, and optionally saves the caption.
+
+    Args:
+        image_path (str): Path to the image file.
+        save_caption (bool): If True, saves the caption to a file.
+        caption_file (str): Path to the file where the caption will be saved.
+    """
+    # Check if the image file exists
+    if not os.path.exists(image_path):
+        print(f"Error: Image file '{image_path}' not found.")
+        return
+
+    # Load image using OpenCV
+    img = cv2.imread(image_path)
+    if img is None:
+        print("Error: Unable to load image. The file may be corrupted or in an unsupported format.")
+        return
+
+    # Convert image to grayscale for better OCR performance
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+    # Apply thresholding to enhance text regions
+    _, thresh = cv2.threshold(gray, 150, 255, cv2.THRESH_BINARY)
+
+    # Use pytesseract to extract text from the processed image
+    caption = pytesseract.image_to_string(thresh)
+
+    # Clean up the extracted caption
+    caption = caption.strip()
+
+    # Print the caption to the console
+    print("Caption extracted from image:")
+    print(caption)
+
+    # Optionally save the caption to a text file
+    if save_caption:
+        try:
+            with open(caption_file, "w", encoding="utf-8") as f:
+                f.write(caption)
+            print(f"Caption saved to '{caption_file}'.")
+        except Exception as e:
+            print(f"Error saving caption: {e}")
+
+if __name__ == "__main__":
+    # Example usage
+    image_file = "sample.jpg"  # Replace with your image file path
+    # Set save_caption=True to save the caption to a file
+    snap_to_caption(image_file, save_caption=True, caption_file="output_caption.txt")
